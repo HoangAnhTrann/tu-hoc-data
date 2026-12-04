@@ -1,7 +1,7 @@
 import { useState } from 'react'
 import { askAI, PROVIDERS } from '../ai/mentor'
 import { PageHeader } from '../components/ui'
-import { DEFAULT_MODELS, exportAll, importAll, saveSettings, seedDemo, wipeAll, type AIProvider } from '../lib/db'
+import { DEFAULT_MODELS, exportAll, importAll, saveSettings, wipeAll, type AIProvider } from '../lib/db'
 import { useSettings } from '../lib/stats'
 
 export default function Settings() {
@@ -87,7 +87,6 @@ export default function Settings() {
             }} />
           </label>
           <button className="btn-ghost text-rose-600" onClick={async () => { if (confirm('Xóa toàn bộ tiến độ, lịch sử, flashcard và project? Không thể hoàn tác.')) { await wipeAll(); setDataMsg('✓ Đã xóa dữ liệu.') } }}>🗑 Xóa toàn bộ dữ liệu</button>
-          <button className="btn-ghost" onClick={async () => { if (confirm('Thêm lịch sử học giả lập 4 tháng để xem thử heatmap? (Có thể xóa bằng nút Xóa toàn bộ dữ liệu)')) { await seedDemo(); setDataMsg('✓ Đã thêm dữ liệu demo. Xem trang Tổng quan.') } }}>✨ Thêm dữ liệu demo</button>
         </div>
         {dataMsg && <p className={`text-sm ${dataMsg.startsWith('✓') ? 'text-emerald-600' : 'text-rose-600'}`}>{dataMsg}</p>}
       </section>

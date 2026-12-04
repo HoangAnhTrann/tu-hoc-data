@@ -47,6 +47,18 @@ db.version(1).stores({
 })
 // v2: điểm danh thủ công (chuỗi ngày học chỉ tính theo lượt điểm danh)
 db.version(2).stores({ checkins: 'date' })
+// v3: bỏ tính năng dữ liệu demo; xóa hoạt động giả (refId "demo:") và số phút học của những ngày chỉ có hoạt động giả
+db.version(3)
+  .stores({})
+  .upgrade(async (tx) => {
+    const acts = tx.table<ActivityRow, number>('activity')
+    const all = await acts.toArray()
+    const demoDays = new Set(all.filter((a) => a.refId.startsWith('demo:')).map((a) => a.date))
+    const realDays = new Set(all.filter((a) => !a.refId.startsWith('demo:')).map((a) => a.date))
+    await acts.filter((a) => a.refId.startsWith('demo:')).delete()
+    const fakeOnly = [...demoDays].filter((d) => !realDays.has(d))
+    if (fakeOnly.length) await tx.table('dailyTime').bulkDelete(fakeOnly)
+  })
 
 /** Điểm danh hôm nay (theo giờ máy người dùng). Bấm lại trong ngày không tạo thêm lượt. */
 export async function checkIn() {
@@ -147,30 +159,4 @@ export async function wipeAll() {
   await db.transaction('rw', db.tables, async () => {
     for (const t of db.tables) await t.clear()
   })
-}
-
-/** Lịch sử học giả lập ~120 ngày để xem thử heatmap (đánh dấu refId bắt đầu bằng "demo:") */
-export async function seedDemo() {
-  const acts: ActivityRow[] = []
-  const times: DailyTimeRow[] = []
-  const types: ActivityType[] = ['lesson', 'exercise', 'exercise', 'exercise', 'test', 'flashcard']
-  for (let i = 120; i >= 1; i--) {
-    const d = new Date()
-    d.setDate(d.getDate() - i)
-    const weekend = d.getDay() === 0 || d.getDay() === 6
-    if (Math.random() < (weekend ? 0.45 : 0.25)) continue
-    const date = dayKey(d)
-    const n = 1 + Math.floor(Math.random() * (weekend ? 10 : 6))
-    for (let k = 0; k < n; k++) {
-      const type = types[Math.floor(Math.random() * types.length)]
-      const count = type === 'flashcard' ? 20 : 1
-      for (let c = 0; c < count; c++) acts.push({ date, type, refId: `demo:${type}`, title: 'Hoạt động demo', at: d.getTime() + k * 60000 })
-    }
-    times.push({ date, minutes: 10 + Math.floor(Math.random() * 70) })
-  }
-  await db.activity.bulkAdd(acts)
-  for (const t of times) {
-    const row = await db.dailyTime.get(t.date)
-    await db.dailyTime.put({ date: t.date, minutes: (row?.minutes ?? 0) + t.minutes })
-  }
 }

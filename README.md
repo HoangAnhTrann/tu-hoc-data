@@ -14,7 +14,7 @@
 - **Bài test**: theo chủ đề hoặc tổng hợp kỹ năng; 5 dạng câu (một đáp án, nhiều đáp án, đọc output/query/code, điền khuyết, sắp xếp); hẹn giờ tùy chọn; giải thích từng đáp án; lịch sử điểm.
 - **Flashcard**: thẻ lật 2 mặt, lọc theo kỹ năng/chủ đề/trạng thái, xáo trộn, đánh dấu "Cần ôn lại / Đã nhớ" (lịch ôn kiểu Leitner), phím tắt.
 - **Project cuối khóa + AI Mentor**: 5 đề mẫu hoặc tự đặt đề tài; 4 chặng có checklist và ghi chú; AI Mentor hỏi gợi mở, chỉ ra lỗi logic trước khi đưa lời giải.
-- Tìm kiếm toàn văn (gõ không dấu được), dark mode, giao diện điện thoại, xuất/nhập file sao lưu JSON, dữ liệu demo để xem thử heatmap.
+- Tìm kiếm toàn văn (gõ không dấu được), dark mode, giao diện điện thoại, xuất/nhập file sao lưu JSON.
 
 ## AI Mentor dùng key của ai?
 

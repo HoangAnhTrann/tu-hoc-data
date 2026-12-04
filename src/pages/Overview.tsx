@@ -94,7 +94,7 @@ export default function Overview() {
           <span className="text-xs text-slate-500">Rê chuột để xem nhanh, bấm để xem chi tiết</span>
         </div>
         <Heatmap stats={stats} selected={selected} onSelect={setSelected} />
-        {stats.size === 0 && <p className="mt-2 text-sm text-slate-500">Chưa có hoạt động nào. Hãy học bài đầu tiên, hoặc vào <Link to="/settings" className="text-indigo-600 underline">Cài đặt</Link> và bấm "Thêm dữ liệu demo" để xem thử heatmap.</p>}
+        {stats.size === 0 && <p className="mt-2 text-sm text-slate-500">Chưa có hoạt động nào. Mỗi bài giảng, bài tập, bài test hay lượt ôn flashcard bạn hoàn thành sẽ tô màu ô của ngày hôm đó.</p>}
         <div className="mt-4 rounded-xl bg-slate-50 p-4 dark:bg-slate-950">
           <p className="text-sm font-semibold">{new Date(selected + 'T00:00').toLocaleDateString('vi-VN', { weekday: 'long', day: 'numeric', month: 'long', year: 'numeric' })}</p>
           <p className="text-xs text-slate-500">{describe(stats.get(selected))}{stats.get(selected)?.points ? ` · ${stats.get(selected)!.points} điểm` : ''}</p>
