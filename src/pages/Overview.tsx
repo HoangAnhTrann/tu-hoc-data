@@ -4,8 +4,8 @@ import { Link } from 'react-router-dom'
 import { ALL_CARDS, SKILLS, questionById } from '../content'
 import { Heatmap, describe } from '../components/Heatmap'
 import { PageHeader, ProgressBar, SKILL_STYLE, Empty } from '../components/ui'
-import { db, dayKey } from '../lib/db'
-import { streak, useDayStats, useNextStep, useProgress, useSettings } from '../lib/stats'
+import { checkIn, db, dayKey } from '../lib/db'
+import { useCheckins, useDayStats, useNextStep, useProgress, useSettings } from '../lib/stats'
 
 const TYPE_LABEL = { lesson: '📖 Bài giảng', exercise: '✍️ Bài tập', test: '📝 Bài test', flashcard: '🃏 Flashcard', project: '🚀 Project' } as const
 
@@ -17,7 +17,7 @@ export default function Overview() {
   const today = dayKey()
   const [selected, setSelected] = useState(today)
   const todayPts = stats.get(today)?.points ?? 0
-  const st = streak(stats)
+  const ck = useCheckins()
 
   const dayActs = useLiveQuery(() => db.activity.where('date').equals(selected).reverse().sortBy('at'), [selected], [])
   const review = useLiveQuery(async () => {
@@ -45,8 +45,14 @@ export default function Overview() {
 
       <div className="grid gap-4 md:grid-cols-3">
         <div className="card">
-          <p className="text-sm text-slate-500">Chuỗi ngày học</p>
-          <p className="mt-1 text-3xl font-bold">🔥 {st} <span className="text-base font-medium text-slate-500">ngày</span></p>
+          <p className="text-sm text-slate-500">Chuỗi điểm danh</p>
+          <p className="mt-1 text-3xl font-bold">🔥 {ck.streak} <span className="text-base font-medium text-slate-500">ngày</span></p>
+          {ck.today ? (
+            <p className="mt-2 rounded-lg bg-emerald-50 px-3 py-2 text-sm font-medium text-emerald-700 dark:bg-emerald-950/40 dark:text-emerald-300">✓ Đã điểm danh hôm nay</p>
+          ) : (
+            <button className="btn-primary mt-2 w-full" onClick={() => checkIn()}>📅 Điểm danh hôm nay</button>
+          )}
+          <p className="mt-2 text-xs text-slate-500">Dài nhất {ck.best} ngày · Tổng {ck.total} ngày điểm danh</p>
         </div>
         <div className="card">
           <p className="text-sm text-slate-500">Mục tiêu hôm nay</p>

@@ -28,16 +28,35 @@ export function useDayStats() {
   }, [], new Map<string, DayStat>())
 }
 
-/** Chuỗi ngày học liên tiếp tính đến hôm nay (hoặc hôm qua nếu hôm nay chưa học) */
-export function streak(stats: Map<string, DayStat>) {
-  const d = new Date()
-  if (!(stats.get(dayKey(d))?.points)) d.setDate(d.getDate() - 1)
-  let n = 0
-  while (stats.get(dayKey(d))?.points) {
-    n++
-    d.setDate(d.getDate() - 1)
-  }
-  return n
+/**
+ * Chuỗi điểm danh liên tiếp. Nếu hôm nay chưa điểm danh, chuỗi vẫn giữ (tính đến hôm qua)
+ * để người học còn cơ hội điểm danh trong ngày; bỏ lỡ trọn một ngày thì chuỗi về 0.
+ */
+export function useCheckins() {
+  return useLiveQuery(async () => {
+    const dates = new Set((await db.checkins.toArray()).map((c) => c.date))
+    const today = dayKey()
+    const d = new Date()
+    if (!dates.has(today)) d.setDate(d.getDate() - 1)
+    let streak = 0
+    while (dates.has(dayKey(d))) {
+      streak++
+      d.setDate(d.getDate() - 1)
+    }
+    // chuỗi dài nhất
+    const sorted = [...dates].sort()
+    let best = 0
+    let run = 0
+    let prev = ''
+    for (const x of sorted) {
+      const p = new Date(x + 'T00:00')
+      p.setDate(p.getDate() - 1)
+      run = prev === dayKey(p) ? run + 1 : 1
+      best = Math.max(best, run)
+      prev = x
+    }
+    return { today: dates.has(today), streak, best, total: dates.size }
+  }, [], { today: false, streak: 0, best: 0, total: 0 })
 }
 
 export function useProgress() {

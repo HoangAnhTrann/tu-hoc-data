@@ -9,6 +9,7 @@ export interface FlashRow { id: string; status: 'review' | 'known'; box: number;
 export type ActivityType = 'lesson' | 'exercise' | 'test' | 'flashcard' | 'project'
 export interface ActivityRow { id?: number; date: string; type: ActivityType; refId: string; title: string; skill?: SkillId; at: number }
 export interface DailyTimeRow { date: string; minutes: number }
+export interface CheckinRow { date: string; at: number }
 export interface ChatMsg { role: 'user' | 'assistant'; content: string; at: number }
 export interface ProjectRow {
   id: string
@@ -32,6 +33,7 @@ export const db = new Dexie('tu-hoc-data') as Dexie & {
   activity: EntityTable<ActivityRow, 'id'>
   dailyTime: EntityTable<DailyTimeRow, 'date'>
   projects: EntityTable<ProjectRow, 'id'>
+  checkins: EntityTable<CheckinRow, 'date'>
 }
 
 db.version(1).stores({
@@ -43,6 +45,14 @@ db.version(1).stores({
   dailyTime: 'date',
   projects: 'id, updatedAt',
 })
+// v2: điểm danh thủ công (chuỗi ngày học chỉ tính theo lượt điểm danh)
+db.version(2).stores({ checkins: 'date' })
+
+/** Điểm danh hôm nay (theo giờ máy người dùng). Bấm lại trong ngày không tạo thêm lượt. */
+export async function checkIn() {
+  const date = dayKey()
+  if (!(await db.checkins.get(date))) await db.checkins.put({ date, at: Date.now() })
+}
 
 /** Ngày theo giờ máy người dùng, dạng YYYY-MM-DD */
 export function dayKey(d: Date | number = new Date()): string {
